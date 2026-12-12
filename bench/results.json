@@ -1,0 +1,315 @@
+{
+  "bytes_by_depth": [
+    {
+      "bytes": 392,
+      "depth": 0,
+      "nodes_used": 1,
+      "truncated_nodes": 1
+    },
+    {
+      "bytes": 1233,
+      "depth": 1,
+      "nodes_used": 3,
+      "truncated_nodes": 2
+    },
+    {
+      "bytes": 3480,
+      "depth": 2,
+      "nodes_used": 7,
+      "truncated_nodes": 4
+    },
+    {
+      "bytes": 11006,
+      "depth": 3,
+      "nodes_used": 19,
+      "truncated_nodes": 12
+    },
+    {
+      "bytes": 33351,
+      "depth": 4,
+      "nodes_used": 55,
+      "truncated_nodes": 36
+    },
+    {
+      "bytes": 90547,
+      "depth": 5,
+      "nodes_used": 127,
+      "truncated_nodes": 72
+    },
+    {
+      "bytes": 197488,
+      "depth": 6,
+      "nodes_used": 343,
+      "truncated_nodes": 0
+    }
+  ],
+  "cache": {
+    "by_depth": [
+      {
+        "cold": {
+          "hit_rate": 0.5,
+          "hits": 24,
+          "misses": 24,
+          "requests": 48
+        },
+        "depth": 0,
+        "warm": {
+          "hit_rate": 1.0,
+          "hits": 48,
+          "misses": 0,
+          "requests": 48
+        }
+      },
+      {
+        "cold": {
+          "hit_rate": 0.5,
+          "hits": 24,
+          "misses": 24,
+          "requests": 48
+        },
+        "depth": 1,
+        "warm": {
+          "hit_rate": 1.0,
+          "hits": 48,
+          "misses": 0,
+          "requests": 48
+        }
+      },
+      {
+        "cold": {
+          "hit_rate": 0.5,
+          "hits": 24,
+          "misses": 24,
+          "requests": 48
+        },
+        "depth": 2,
+        "warm": {
+          "hit_rate": 1.0,
+          "hits": 48,
+          "misses": 0,
+          "requests": 48
+        }
+      },
+      {
+        "cold": {
+          "hit_rate": 0.5,
+          "hits": 24,
+          "misses": 24,
+          "requests": 48
+        },
+        "depth": 3,
+        "warm": {
+          "hit_rate": 1.0,
+          "hits": 48,
+          "misses": 0,
+          "requests": 48
+        }
+      },
+      {
+        "cold": {
+          "hit_rate": 0.5,
+          "hits": 24,
+          "misses": 24,
+          "requests": 48
+        },
+        "depth": 4,
+        "warm": {
+          "hit_rate": 1.0,
+          "hits": 48,
+          "misses": 0,
+          "requests": 48
+        }
+      },
+      {
+        "cold": {
+          "hit_rate": 0.5,
+          "hits": 24,
+          "misses": 24,
+          "requests": 48
+        },
+        "depth": 5,
+        "warm": {
+          "hit_rate": 1.0,
+          "hits": 48,
+          "misses": 0,
+          "requests": 48
+        }
+      },
+      {
+        "cold": {
+          "hit_rate": 0.5,
+          "hits": 24,
+          "misses": 24,
+          "requests": 48
+        },
+        "depth": 6,
+        "warm": {
+          "hit_rate": 1.0,
+          "hits": 48,
+          "misses": 0,
+          "requests": 48
+        }
+      }
+    ],
+    "capacity": 128,
+    "overall": {
+      "cold": {
+        "hit_rate": 0.5,
+        "hits": 168,
+        "misses": 168,
+        "requests": 336
+      },
+      "warm": {
+        "hit_rate": 1.0,
+        "hits": 336,
+        "misses": 0,
+        "requests": 336
+      }
+    },
+    "sample_paths": [
+      "",
+      "renpel-galaxy/lanbir-system/jasmir-minor/renelinor-shore/zeldorjor-kingdom/lanbirlan-town",
+      "renpel-galaxy/lanbir-system/jasmir-minor/moruma-lands/pelora/norilmira-town",
+      "renpel-galaxy/lanbir-system/mirgalgal-minor/elimor/korpel/eliilm-city",
+      "renpel-galaxy/lanbir-system/oramirdor-prime",
+      "renpel-galaxy/lanbir-system/oramirdor-prime/solnorbir-shore/falzelpel-republic",
+      "renpel-galaxy/fenbir-system/yorumanor-prime/renashquil",
+      "renpel-galaxy/fenbir-system/yorumanor-prime/birxan-shore/velrenmor-kingdom/fenpel-town",
+      "renpel-galaxy/fenbir-system/mormornal/tarlanbir-lands/nornor-kingdom/jaseli-city",
+      "renpel-galaxy/fenbir-system/mormornal/korcorlum-lands/dramirhol-kingdom/jasash",
+      "renpel-galaxy/fenbir-system/eliesh-prime/velilm-lands/ilmcornal/solwen-port",
+      "renpel-galaxy/fenbir-system/eliesh-prime/ilmheldor-lands/xangalora-union",
+      "dravel-galaxy/elijas-system/veljor-minor/irailm-lands/iraara-kingdom/eliesh-town",
+      "dravel-galaxy/elijas-system/veljor-minor/velwenara",
+      "dravel-galaxy/elijas-system/ilmoragar-minor/zelcor-lands/garhel-republic",
+      "dravel-galaxy/elijas-system/ilmoragar-minor/velfen-shore/zeliramor/iraholfen-town",
+      "dravel-galaxy/elijas-system/xankor-prime/garholash/fenxanora/eshcas",
+      "dravel-galaxy/elijas-system/xankor-prime/targarzel-shore/solwen/fenbirfen-town",
+      "dravel-galaxy/coriraeli-system/korcormor/caselikor/kellumxan-republic/holashash",
+      "dravel-galaxy/coriraeli-system/korcormor/umauma-shore/pelnorlan-kingdom",
+      "dravel-galaxy/coriraeli-system/nalnalhel/drairahol",
+      "dravel-galaxy/coriraeli-system/nalnalhel/veleshgal-shore/velsol-union/iragardor-port",
+      "dravel-galaxy/coriraeli-system/zelgal/dorira-shore/tarbelzel-kingdom/corbir-port",
+      "dravel-galaxy/coriraeli-system/zelgal/corash-shore/ashtar-kingdom/peloratar-city"
+    ],
+    "sample_size": 24,
+    "sequence_length": 48
+  },
+  "explore_subtree": {
+    "depth": 3,
+    "flat": {
+      "bytes": 30066,
+      "nodes": 27,
+      "requests": 27
+    },
+    "fractal": {
+      "bytes": 16706,
+      "nodes": 27,
+      "requests": 1
+    },
+    "path": "renpel-galaxy",
+    "ratios": {
+      "bytes_flat_over_fractal": 1.7997,
+      "requests_flat_over_fractal": 27.0
+    }
+  },
+  "explore_whole_tree": {
+    "depth": 6,
+    "flat": {
+      "bytes": 270689,
+      "nodes": 343,
+      "requests": 343
+    },
+    "fractal": {
+      "bytes": 197488,
+      "nodes": 343,
+      "requests": 1
+    },
+    "path": "",
+    "ratios": {
+      "bytes_flat_over_fractal": 1.3707,
+      "requests_flat_over_fractal": 343.0
+    }
+  },
+  "honest_limits": [
+    "Toy seeded tree (hundreds of nodes); no production-scale, concurrency, or network measurement.",
+    "Flat baseline counts one request per explored node by definition; a client content with child summaries alone would make fewer flat requests.",
+    "Cache workload is a defined synthetic zoom tour, not real user traffic; warm hit rate is bounded by cache capacity.",
+    "Latency is local and machine-dependent; only requests/bytes are reproducible across machines."
+  ],
+  "latency_by_depth": [
+    {
+      "bytes": 392,
+      "depth": 0,
+      "median_ms": 0.0387,
+      "min_ms": 0.0357,
+      "nodes_used": 1,
+      "repeats": 25
+    },
+    {
+      "bytes": 1233,
+      "depth": 1,
+      "median_ms": 0.0667,
+      "min_ms": 0.0646,
+      "nodes_used": 3,
+      "repeats": 25
+    },
+    {
+      "bytes": 3480,
+      "depth": 2,
+      "median_ms": 0.119,
+      "min_ms": 0.1169,
+      "nodes_used": 7,
+      "repeats": 25
+    },
+    {
+      "bytes": 11006,
+      "depth": 3,
+      "median_ms": 0.2845,
+      "min_ms": 0.2667,
+      "nodes_used": 19,
+      "repeats": 25
+    },
+    {
+      "bytes": 33351,
+      "depth": 4,
+      "median_ms": 0.7616,
+      "min_ms": 0.7415,
+      "nodes_used": 55,
+      "repeats": 25
+    },
+    {
+      "bytes": 90547,
+      "depth": 5,
+      "median_ms": 1.8798,
+      "min_ms": 1.8267,
+      "nodes_used": 127,
+      "repeats": 25
+    },
+    {
+      "bytes": 197488,
+      "depth": 6,
+      "median_ms": 5.2921,
+      "min_ms": 4.7518,
+      "nodes_used": 343,
+      "repeats": 25
+    }
+  ],
+  "methodology": {
+    "bytes": "UTF-8 length of compact JSON (separators=(',', ':'), sort_keys=True). HTTP headers/transport excluded; both strategies measured the same way.",
+    "cache_workload": "Per depth budget, a fresh cache; zoom tour = sampled paths in order then reversed (zoom across and back). Cold = first pass, warm = identical second pass. Hits/misses diffed from the core's own cache stats.",
+    "dataset": "Deterministic seeded toy universe from fractalapi.build_universe(seed); hundreds of nodes, branching 2-4. Toy data \u2014 not production scale.",
+    "deterministic": "Same seed -> same tree, same requests/bytes/cache counts. Latency varies by machine and load.",
+    "flat_exploration": "One flat(path) request per explored node (every node at distance <= D from the start). Child summaries in a parent's flat response discover the next level but do not count as exploring that child, matching the contract's 'one request per node' baseline.",
+    "fractal_exploration": "One represent(path, depth=D) request; D is the tree height for the whole tree, the capped subtree depth for the subtree.",
+    "latency": "Median of repeats of represent('', depth) + compact JSON encode, cache bypassed/fresh per repeat, 3 warmups untimed. Machine-dependent; bytes/requests are the deterministic part."
+  },
+  "schema_version": 1,
+  "seed": 42,
+  "tree": {
+    "max_depth": 6,
+    "node_count": 343,
+    "subtree_depth": 3,
+    "subtree_path": "renpel-galaxy"
+  }
+}
