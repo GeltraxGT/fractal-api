@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Fractal API command-line interface.
+
+Commands:
+    fractal demo                      zoom in/out tour of the toy universe
+    fractal bench [options]           run bench/benchmark.py (writes results)
+    fractal serve [--port N]          serve the HTTP API on localhost
+    fractal zoom <path> [--depth N]   print one fractal representation as JSON
+
+Exit codes: 0 success; 2 usage error or the Slice A ``fractalapi`` core is
+not importable; 1 runtime error (for example an unknown zoom path).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+class CoreMissingError(RuntimeError):
+    """Raised when the Slice A ``fractalapi`` core cannot be imported."""
+
+
+def import_core():
+    try:
+        import fractalapi
+    except Exception as exc:
+        raise CoreMissingError(
+            "fractalapi core is not importable "
+            f"({type(exc).__name__}: {exc}). The Slice A core "
+            "(fractalapi/core.py) is required for this command."
+        ) from exc
+    missing = [name for name in ("FractalAPI", "build_universe")
+               if not hasattr(fractalapi, name)]
+    if missing:
+        raise CoreMissingError(
+            "fractalapi core is importable but missing required names: "
+            + ", ".join(missing) + ".")
+    return fractalapi
+
+
+def make_api(core, seed=42):
+    return core.FractalAPI(core.build_universe(seed=seed))
+
+
+# --------------------------------------------------------------------------
+# demo
+# --------------------------------------------------------------------------
+
+def _children(rep):
+    return [c for c in (rep.get("children") or []) if isinstance(c, dict)]
+
+
+def print_tree(rep, indent=0):
+    """Print a representation as an indented tree, truncation in words."""
+    marker = ""
+    if rep.get("truncated"):
+        hidden = rep.get("child_count", 0) - len(_children(rep))
+        marker = (f"  [truncated: {hidden} of {rep.get('child_count')} "
+                  f"children not shown — zoom in to see them]")
+    print("  " * indent
+          + f"{rep.get('id')} ({rep.get('kind')}) path={rep.get('path')!r} "
+          + f"value={rep.get('value')} child_count={rep.get('child_count')}"
+          + marker)
+    for child in _children(rep):
+        print_tree(child, indent + 1)
+
+
+def print_budget(rep):
+    budget = rep.get("budget") or {}
+    print(f"budget: depth_remaining={budget.get('depth_remaining')} "
+          f"nodes_used={budget.get('nodes_used')} "
+          f"node_budget={budget.get('node_budget')}")
+
+
+def cmd_demo(args):
+    core = import_core()
+    api = make_api(core, seed=args.seed)
+    print("Fractal API demo — self-similar recursive API, toy seeded "
+          f"universe (seed={args.seed})")
+    print("Every node has the same shape; zoom in to go deeper, zoom out "
+          "to go shallower, and spend a depth budget to control how much "
+          "one response expands.")
+    print()
+
+    print("== Root with depth budget 0 (node only, children truncated) ==")
+    rep = api.represent("", depth=0)
+    print_tree(rep)
+    print_budget(rep)
+    print()
+
+    print("== Root with depth budget 1 (children expanded one level) ==")
+    rep = api.represent("", depth=1)
+    print_tree(rep)
+    print_budget(rep)
+    print()
+
+    print("== Zoom in tour (following first child each time, depth=1) ==")
+    path = ""
+    for _ in range(4):
+        children = _children(api.represent(path, depth=1))
+        if not children:
+            print(f"  {path or '/'} is a leaf; zoom in tour ends.")
+            break
+        child_id = children[0].get("id")
+        rep = api.zoom_in(path, child_id, depth=1)
+        path = rep.get("path") or (
+            f"{path}/{child_id}" if path else str(child_id))
+        print(f"zoom in -> {path}")
+        print_tree(rep, indent=1)
+        print_budget(rep)
+    print()
+
+    print("== Zoom out tour (back to the root, depth=1) ==")
+    while path:
+        rep = api.zoom_out(path, depth=1)
+        path = rep.get("path") or ""
+        print(f"zoom out -> {path or '/'}")
+        print_tree(rep, indent=1)
+        print_budget(rep)
+    print()
+
+    print("== Node budget (depth=99 but node_budget=5: breadth-first "
+          "truncation) ==")
+    rep = api.represent("", depth=99, node_budget=5)
+    print_tree(rep)
+    print_budget(rep)
+    print("Truncation is never silent: truncated nodes say how many "
+          "children were not shown, and child_count stays true.")
+    print()
+    print("Demo complete. Try: fractal zoom / --depth 2   |   "
+          "fractal bench   |   fractal serve --port 8000")
+    return 0
+
+
+# --------------------------------------------------------------------------
+# zoom / bench / serve
+# --------------------------------------------------------------------------
+
+def cmd_zoom(args):
+    if args.depth < 0:
+        print("error: --depth must be >= 0", file=sys.stderr)
+        return 2
+    if args.node_budget is not None and args.node_budget < 1:
+        print("error: --node-budget must be a positive integer",
+              file=sys.stderr)
+        return 2
+    core = import_core()
+    api = make_api(core, seed=args.seed)
+    path = "" if args.path in ("", "/") else args.path
+    kwargs = {}
+    if args.node_budget is not None:
+        kwargs["node_budget"] = args.node_budget
+    try:
+        rep = api.represent(path, depth=args.depth, **kwargs)
+    except KeyError as exc:
+        print(f"error: unknown path {args.path!r}: missing segment {exc}",
+              file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print(f"error: invalid zoom request: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(rep, indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_bench(args):
+    # Delegate to bench/benchmark.py so there is exactly one benchmark
+    # implementation; its exit code (0/2/1) becomes ours.
+    script = REPO_ROOT / "bench" / "benchmark.py"
+    command = [sys.executable, str(script),
+               "--seed", str(args.seed),
+               "--latency-repeats", str(args.latency_repeats),
+               "--sample-size", str(args.sample_size),
+               "--subtree-depth", str(args.subtree_depth)]
+    if args.output:
+        command += ["--output", args.output]
+    return subprocess.run(command).returncode
+
+
+def cmd_serve(args):
+    if not (0 <= args.port <= 65535):
+        print("error: --port must be between 0 and 65535", file=sys.stderr)
+        return 2
+    core = import_core()
+    api = make_api(core, seed=args.seed)
+    try:
+        from fractalapi import server as server_module
+    except Exception as exc:
+        print(f"error: fractalapi.server is not importable "
+              f"({type(exc).__name__}: {exc}).", file=sys.stderr)
+        return 2
+    print(f"Serving Fractal API on http://{args.host}:{args.port}/ "
+          f"(try /api/?depth=1, /flat/, /stats) — localhost research "
+          f"example, no auth. Ctrl-C to stop.", flush=True)
+    try:
+        if hasattr(server_module, "serve"):
+            server_module.serve(api, args.host, args.port)
+        elif hasattr(server_module, "make_server"):
+            server_module.make_server(api, args.host,
+                                      args.port).serve_forever()
+        else:
+            print("error: fractalapi.server exposes neither serve() nor "
+                  "make_server().", file=sys.stderr)
+            return 2
+    except KeyboardInterrupt:
+        print("\nStopped.")
+        return 0
+    except OSError as exc:
+        print(f"error: could not serve on {args.host}:{args.port}: {exc}",
+              file=sys.stderr)
+        return 1
+    return 0
+
+
+# --------------------------------------------------------------------------
+# argument parsing
+# --------------------------------------------------------------------------
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="fractal",
+        description="Fractal API: zoom in/out of a self-similar recursive "
+                    "API, spend depth/node budgets, cache by (path, depth).",
+        epilog="Exit codes: 0 success, 2 usage error or core not "
+               "importable, 1 runtime error.")
+    sub = parser.add_subparsers(dest="command", metavar="command")
+
+    demo = sub.add_parser("demo", help="zoom in/out tour with budgets and "
+                                       "truncation visible")
+    demo.add_argument("--seed", type=int, default=42)
+    demo.set_defaults(func=cmd_demo)
+
+    bench = sub.add_parser("bench", help="run the benchmark and write "
+                                         "bench/results.json")
+    bench.add_argument("--seed", type=int, default=42)
+    bench.add_argument("--output", default=None,
+                       help="results path (default: bench/results.json)")
+    bench.add_argument("--latency-repeats", type=int, default=25)
+    bench.add_argument("--sample-size", type=int, default=24)
+    bench.add_argument("--subtree-depth", type=int, default=3)
+    bench.set_defaults(func=cmd_bench)
+
+    serve = sub.add_parser("serve", help="serve the HTTP API on localhost")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--seed", type=int, default=42)
+    serve.set_defaults(func=cmd_serve)
+
+    zoom = sub.add_parser("zoom", help="print one fractal representation "
+                                       "as JSON (path '/' is the root)")
+    zoom.add_argument("path", help="node path, e.g. / or sol/earth")
+    zoom.add_argument("--depth", type=int, default=1,
+                      help="depth budget: levels below the node to expand")
+    zoom.add_argument("--node-budget", type=int, default=None,
+                      help="cap on total nodes in the response")
+    zoom.add_argument("--seed", type=int, default=42)
+    zoom.set_defaults(func=cmd_zoom)
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not hasattr(args, "func"):
+        parser.print_help(sys.stderr)
+        return 2
+    try:
+        return args.func(args)
+    except CoreMissingError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
