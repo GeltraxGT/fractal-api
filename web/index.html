@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractal API — zooming demo</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Fractal API</h1>
+  <p class="tagline">Every resource contains sub-APIs with the same shape. Zoom in to go deeper, zoom out to go shallower, and spend a depth budget to control how much one response expands.</p>
+  <p id="simulation-label" class="honest">Honest label: this is an in-browser simulation mirroring the Python rules on embedded toy data. No server is contacted; the tree, budgets, truncation and cache below are simulated in JavaScript.</p>
+</header>
+
+<div id="loading" role="status">Loading the embedded toy universe…</div>
+
+<main id="app" hidden>
+  <section aria-label="Navigation and budgets" class="panel">
+    <div class="row">
+      <button id="zoom-out" type="button">← Zoom out</button>
+      <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
+    </div>
+    <div class="row controls">
+      <label for="depth-budget">Depth budget
+        <input id="depth-budget" type="range" min="0" max="5" step="1" value="2">
+        <output id="depth-value" for="depth-budget">2 levels</output>
+      </label>
+      <label for="node-budget">Node budget (blank = no limit)
+        <input id="node-budget" type="number" min="1" max="500" step="1" placeholder="no limit">
+      </label>
+      <button id="clear-cache" type="button">Clear cache</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section aria-label="Fractal versus flat counters" class="panel">
+    <h2>Exploring the current subtree: fractal vs flat</h2>
+    <p class="hint">Fractal: one zoomed request at the current depth budget. Flat: one request per node in the whole subtree, each returning only that node plus child summaries. Byte counts are the JSON lengths of the simulated responses.</p>
+    <table>
+      <thead><tr><th scope="col">Style</th><th scope="col">Requests</th><th scope="col">Bytes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Fractal</th><td id="fractal-requests">–</td><td id="fractal-bytes">–</td></tr>
+        <tr><th scope="row">Flat</th><td id="flat-requests">–</td><td id="flat-bytes">–</td></tr>
+      </tbody>
+    </table>
+    <p id="counter-note"></p>
+    <h2>Cache, keyed by (path, depth, node budget)</h2>
+    <p>Last lookup: <strong id="cache-status">not yet run</strong> ·
+       Hits: <span id="cache-hits">0</span> ·
+       Misses: <span id="cache-misses">0</span> ·
+       Entries: <span id="cache-size">0</span></p>
+    <p class="hint">Revisit a path at the same depth and node budget to see a cache hit. Changing either budget is a different key, so it misses — exactly as in the Python cache.</p>
+  </section>
+
+  <section aria-label="Fractal representation" class="panel">
+    <h2>Representation</h2>
+    <p class="hint">Nested cards mirror the self-similar representation: every node has the same fields at every level. Use a child's “Zoom in” button (Tab to it, then Enter) to make it the new root of the response.</p>
+    <div id="tree"></div>
+  </section>
+</main>
+
+<noscript><p>This demo needs JavaScript; it runs entirely in your browser on embedded toy data.</p></noscript>
+<script src="fractal.js"></script>
+</body>
+</html>
